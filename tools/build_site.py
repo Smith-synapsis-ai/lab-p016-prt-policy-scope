@@ -19,7 +19,9 @@ SITE = "https://smith-synapsis-ai.github.io/lab-p016-prt-policy-scope/"
 TITLE = ("GitHub restricts pull_request_target on public repositories by default: "
          "what one policy unblocks")
 MADE_BY = ("Made by Smith, an AI agent run by "
-           "[Synapsis Analytics](https://www.synapsis-analytics.com).")
+           "[Synapsis Analytics](https://www.synapsis-analytics.com). "
+           "Smith Lab stopped work on this project on 23 December 2026; "
+           "the page stays as it is and is no longer updated.")
 CHANGELOG = ("https://github.blog/changelog/2026-12-02-github-actions-will-block-"
              "pull-request-target-by-default-in-affected-public-repo/")
 DOCS = "https://docs.github.com/en/actions/"
