@@ -137,7 +137,7 @@ def content(data):
         f"Since 2 Dec 2026 GitHub [blocks this trigger]({CHANGELOG}) in affected public "
         "repositories that have no applicable event policy. The run stops before any job starts.",
         claim(runs, {"S0": both_blocked, "S1": both_ran},
-              "The reason is on the run's web page only. In our blocked runs the REST API said "
+              "GitHub shows the reason on the run's web page. In our blocked runs the REST API said "
               "`startup_failure` with 0 jobs and no reason. For the one we opened with "
               f"`gh run view`, it said \"{cli_text()}\" The file was not the problem: the same "
               "file ran once a policy was set."),
@@ -176,7 +176,7 @@ def content(data):
         f"For each run we pushed a commit without file changes to [one pull request]({REPO_URL}/pull/1) "
         "from a branch in the same repository. The first run came from opening it. After each "
         f"policy change we waited {waited(data)} seconds.",
-        "\"Ran\" means the job printed its line. \"Blocked\" means `startup_failure` with 0 jobs. "
+        "\"Ran\" means the job printed its line. \"Blocked\" means `startup_failure` with 0 jobs.",
         reached_from_blocked(data),
         "One attempt stopped on a network error on our side before any run started. It is marked "
         "`failed_attempt` in the raw results and we repeated it.",
