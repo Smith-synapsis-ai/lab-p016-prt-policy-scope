@@ -232,6 +232,593 @@
         }
       },
       "recorded_at": "2026-12-23T09:39:07Z"
+    },
+    {
+      "scenario": "S2",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:39:16Z",
+      "policies_read_back": [
+        {
+          "name": "allow-prt-for-a",
+          "enforcement": "active",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [],
+              "include": [
+                ".github/workflows/prt-a.yml"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "pull_request_target",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        }
+      ],
+      "failed_attempt": "Network error on our side while sending the policy change. No run was triggered, so this attempt says nothing about the scenario; repeated later. Error: Put \"https://api.github.com/repos/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/policies/39052\": http2: Transport: cannot retry err [stream error: stream ID 1; REFUSED_STREAM; received from peer] after Request.Body was written; define Request.GetBody to avoid this error"
+    },
+    {
+      "scenario": "S3",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:39:18Z",
+      "waited_seconds": 60,
+      "policies_read_back": [
+        {
+          "name": "allow-prt-for-a",
+          "enforcement": "evaluate",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [],
+              "include": [
+                ".github/workflows/prt-a.yml"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "pull_request_target",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        }
+      ],
+      "pr_commit": "c0a8337ac4b353b23e29e35ea2b291147ebabf01",
+      "triggered_at": "2026-12-23T09:40:20Z",
+      "results": {
+        "A": {
+          "run_id": 51300332734,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300332734",
+          "created_at": "2026-12-23T09:40:25Z",
+          "head_sha": "c0a8337ac4b353b23e29e35ea2b291147ebabf01",
+          "jobs": 1,
+          "printed_line": "prt-a ran, run id 51300332734",
+          "page_message": null
+        },
+        "B": {
+          "run_id": 51300332819,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300332819",
+          "created_at": "2026-12-23T09:40:25Z",
+          "head_sha": "c0a8337ac4b353b23e29e35ea2b291147ebabf01",
+          "jobs": 1,
+          "printed_line": "prt-b ran, run id 51300332819",
+          "page_message": null
+        },
+        "control": {
+          "run_id": 51300338580,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300338580",
+          "created_at": "2026-12-23T09:40:27Z",
+          "head_sha": "c0a8337ac4b353b23e29e35ea2b291147ebabf01",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51300338580",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:40:47Z"
+    },
+    {
+      "scenario": "S4",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:40:48Z",
+      "waited_seconds": 60,
+      "policies_read_back": [],
+      "pr_commit": "50a7665f08aca8db6367385e556c571c53dc7815",
+      "triggered_at": "2026-12-23T09:41:50Z",
+      "results": {
+        "A": {
+          "run_id": 51300614750,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300614750",
+          "created_at": "2026-12-23T09:41:55Z",
+          "head_sha": "50a7665f08aca8db6367385e556c571c53dc7815",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
+        },
+        "B": {
+          "run_id": 51300617051,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300617051",
+          "created_at": "2026-12-23T09:41:56Z",
+          "head_sha": "50a7665f08aca8db6367385e556c571c53dc7815",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
+        },
+        "control": {
+          "run_id": 51300621809,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300621809",
+          "created_at": "2026-12-23T09:41:58Z",
+          "head_sha": "50a7665f08aca8db6367385e556c571c53dc7815",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51300621809",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:42:16Z"
+    },
+    {
+      "scenario": "S5",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:42:18Z",
+      "waited_seconds": 60,
+      "policies_read_back": [
+        {
+          "name": "allow-prt-for-a",
+          "enforcement": "active",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [],
+              "include": [
+                ".github/workflows/prt-a.yml"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "pull_request_target",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        },
+        {
+          "name": "everything-else-without-prt",
+          "enforcement": "active",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [
+                ".github/workflows/prt-a.yml"
+              ],
+              "include": [
+                "~ALL"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        }
+      ],
+      "pr_commit": "da8b5de171ae572ae6e6c354cb12305df4c2f04f",
+      "triggered_at": "2026-12-23T09:43:20Z",
+      "results": {
+        "A": {
+          "run_id": 51300898304,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300898304",
+          "created_at": "2026-12-23T09:43:25Z",
+          "head_sha": "da8b5de171ae572ae6e6c354cb12305df4c2f04f",
+          "jobs": 1,
+          "printed_line": "prt-a ran, run id 51300898304",
+          "page_message": null
+        },
+        "B": {
+          "run_id": 51300900685,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300900685",
+          "created_at": "2026-12-23T09:43:26Z",
+          "head_sha": "da8b5de171ae572ae6e6c354cb12305df4c2f04f",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "Event 'pull_request_target' is not allowed to trigger Actions workflows."
+        },
+        "control": {
+          "run_id": 51300904136,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300904136",
+          "created_at": "2026-12-23T09:43:27Z",
+          "head_sha": "da8b5de171ae572ae6e6c354cb12305df4c2f04f",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51300904136",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:43:47Z"
+    },
+    {
+      "scenario": "S5",
+      "trigger": "push",
+      "policies_changed": false,
+      "policies_read_back": [
+        {
+          "name": "allow-prt-for-a",
+          "enforcement": "active",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [],
+              "include": [
+                ".github/workflows/prt-a.yml"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "pull_request_target",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        },
+        {
+          "name": "everything-else-without-prt",
+          "enforcement": "active",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [
+                ".github/workflows/prt-a.yml"
+              ],
+              "include": [
+                "~ALL"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        }
+      ],
+      "pr_commit": "a6a31bffacecfb4ef74ddc4b6783bb32e063ccc8",
+      "triggered_at": "2026-12-23T09:43:50Z",
+      "results": {
+        "A": {
+          "run_id": 51300991630,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300991630",
+          "created_at": "2026-12-23T09:43:55Z",
+          "head_sha": "a6a31bffacecfb4ef74ddc4b6783bb32e063ccc8",
+          "jobs": 1,
+          "printed_line": "prt-a ran, run id 51300991630",
+          "page_message": null
+        },
+        "B": {
+          "run_id": 51300994304,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300994304",
+          "created_at": "2026-12-23T09:43:56Z",
+          "head_sha": "a6a31bffacecfb4ef74ddc4b6783bb32e063ccc8",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "Event 'pull_request_target' is not allowed to trigger Actions workflows."
+        },
+        "control": {
+          "run_id": 51300997226,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51300997226",
+          "created_at": "2026-12-23T09:43:57Z",
+          "head_sha": "a6a31bffacecfb4ef74ddc4b6783bb32e063ccc8",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51300997226",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:44:16Z"
+    },
+    {
+      "scenario": "S4",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:44:40Z",
+      "waited_seconds": 60,
+      "policies_read_back": [],
+      "pr_commit": "3785aecf31c0e1fdff845f4ce7ac1a8d54ddfb16",
+      "triggered_at": "2026-12-23T09:45:42Z",
+      "results": {
+        "A": {
+          "run_id": 51301350157,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301350157",
+          "created_at": "2026-12-23T09:45:47Z",
+          "head_sha": "3785aecf31c0e1fdff845f4ce7ac1a8d54ddfb16",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
+        },
+        "B": {
+          "run_id": 51301352297,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301352297",
+          "created_at": "2026-12-23T09:45:48Z",
+          "head_sha": "3785aecf31c0e1fdff845f4ce7ac1a8d54ddfb16",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
+        },
+        "control": {
+          "run_id": 51301356007,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301356007",
+          "created_at": "2026-12-23T09:45:49Z",
+          "head_sha": "3785aecf31c0e1fdff845f4ce7ac1a8d54ddfb16",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51301356007",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:46:08Z"
+    },
+    {
+      "scenario": "S2",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:46:09Z",
+      "waited_seconds": 60,
+      "policies_read_back": [
+        {
+          "name": "allow-prt-for-a",
+          "enforcement": "disabled",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [],
+              "include": [
+                ".github/workflows/prt-a.yml"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "pull_request_target",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        }
+      ],
+      "pr_commit": "100b58f20c1e9c31e14b04e6f0d10412772c4126",
+      "triggered_at": "2026-12-23T09:47:11Z",
+      "results": {
+        "A": {
+          "run_id": 51301630949,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301630949",
+          "created_at": "2026-12-23T09:47:17Z",
+          "head_sha": "100b58f20c1e9c31e14b04e6f0d10412772c4126",
+          "jobs": 1,
+          "printed_line": "prt-a ran, run id 51301630949",
+          "page_message": null
+        },
+        "B": {
+          "run_id": 51301631012,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301631012",
+          "created_at": "2026-12-23T09:47:17Z",
+          "head_sha": "100b58f20c1e9c31e14b04e6f0d10412772c4126",
+          "jobs": 1,
+          "printed_line": "prt-b ran, run id 51301631012",
+          "page_message": null
+        },
+        "control": {
+          "run_id": 51301634379,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301634379",
+          "created_at": "2026-12-23T09:47:18Z",
+          "head_sha": "100b58f20c1e9c31e14b04e6f0d10412772c4126",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51301634379",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:47:38Z"
+    },
+    {
+      "scenario": "S4",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:47:39Z",
+      "waited_seconds": 60,
+      "policies_read_back": [],
+      "pr_commit": "7a35487d7faa32fc2245dd7284c1cf32209dcd41",
+      "triggered_at": "2026-12-23T09:48:41Z",
+      "results": {
+        "A": {
+          "run_id": 51301908316,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301908316",
+          "created_at": "2026-12-23T09:48:46Z",
+          "head_sha": "7a35487d7faa32fc2245dd7284c1cf32209dcd41",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
+        },
+        "B": {
+          "run_id": 51301905888,
+          "event": "pull_request_target",
+          "conclusion": "startup_failure",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301905888",
+          "created_at": "2026-12-23T09:48:46Z",
+          "head_sha": "7a35487d7faa32fc2245dd7284c1cf32209dcd41",
+          "jobs": 0,
+          "printed_line": null,
+          "page_message": "GitHub restricts `pull_request_target` on public repositories by default. To allow the event trigger, configure an Actions policy."
+        },
+        "control": {
+          "run_id": 51301913248,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51301913248",
+          "created_at": "2026-12-23T09:48:48Z",
+          "head_sha": "7a35487d7faa32fc2245dd7284c1cf32209dcd41",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51301913248",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:49:07Z"
+    },
+    {
+      "scenario": "S3",
+      "trigger": "push",
+      "policies_changed": true,
+      "policies_set_at": "2026-12-23T09:49:08Z",
+      "waited_seconds": 60,
+      "policies_read_back": [
+        {
+          "name": "allow-prt-for-a",
+          "enforcement": "evaluate",
+          "conditions": {
+            "workflow_path": {
+              "exclude": [],
+              "include": [
+                ".github/workflows/prt-a.yml"
+              ]
+            }
+          },
+          "rules": [
+            {
+              "type": "restrict_action_events",
+              "parameters": {
+                "allowed_events": [
+                  "pull_request",
+                  "pull_request_target",
+                  "push"
+                ]
+              }
+            }
+          ],
+          "source_type": "Repository"
+        }
+      ],
+      "pr_commit": "ec2bd50e377718527e78c4f70b6423e4e5eeb0f7",
+      "triggered_at": "2026-12-23T09:50:10Z",
+      "results": {
+        "A": {
+          "run_id": 51302186613,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51302186613",
+          "created_at": "2026-12-23T09:50:15Z",
+          "head_sha": "ec2bd50e377718527e78c4f70b6423e4e5eeb0f7",
+          "jobs": 1,
+          "printed_line": "prt-a ran, run id 51302186613",
+          "page_message": null
+        },
+        "B": {
+          "run_id": 51302186605,
+          "event": "pull_request_target",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51302186605",
+          "created_at": "2026-12-23T09:50:15Z",
+          "head_sha": "ec2bd50e377718527e78c4f70b6423e4e5eeb0f7",
+          "jobs": 1,
+          "printed_line": "prt-b ran, run id 51302186605",
+          "page_message": null
+        },
+        "control": {
+          "run_id": 51302193149,
+          "event": "pull_request",
+          "conclusion": "success",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51302193149",
+          "created_at": "2026-12-23T09:50:17Z",
+          "head_sha": "ec2bd50e377718527e78c4f70b6423e4e5eeb0f7",
+          "jobs": 1,
+          "printed_line": "pr-control ran, run id 51302193149",
+          "page_message": null
+        }
+      },
+      "recorded_at": "2026-12-23T09:50:58Z"
+    },
+    {
+      "scenario": "END",
+      "at": "2026-12-23T09:50:59Z",
+      "policies_read_back": []
     }
   ]
 }

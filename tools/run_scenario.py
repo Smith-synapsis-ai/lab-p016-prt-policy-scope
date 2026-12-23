@@ -73,14 +73,23 @@ def now():
 
 
 def gh(*args, body=None, ok=True):
-    proc = subprocess.run(
+    """Call the API. A network error (no HTTP answer) is retried; an HTTP refusal is not."""
+    for attempt in range(3):
+        proc = gh_once(*args, body=body)
+        if proc.returncode == 0 or "(HTTP " in proc.stderr or attempt == 2:
+            break
+        time.sleep(5)
+    if proc.returncode and ok:
+        raise RuntimeError(f"gh api {args}: {proc.stdout} {proc.stderr}")
+    return proc
+
+
+def gh_once(*args, body=None):
+    return subprocess.run(
         ["gh", "api", "-H", "X-GitHub-Api-Version: 2026-03-10", *args]
         + (["--input", "-"] if body is not None else []),
         input=json.dumps(body) if body is not None else None,
         capture_output=True, text=True)
-    if proc.returncode and ok:
-        raise RuntimeError(f"gh api {args}: {proc.stdout} {proc.stderr}")
-    return proc
 
 
 def gh_json(*args, **kw):
@@ -111,7 +120,10 @@ def set_policies(name):
         else:
             proc = gh("-X", "POST", API, body=body, ok=False)
         if proc.returncode:
-            return (proc.stdout + " " + proc.stderr).strip()
+            error = (proc.stdout + " " + proc.stderr).strip()
+            if "(HTTP " not in proc.stderr:
+                raise RuntimeError(f"network error, nothing learned: {error}")
+            return error
     for leftover in current.values():
         gh("-X", "DELETE", f"{API}/{leftover}")
     return None
@@ -154,8 +166,8 @@ def page_message(url):
     found = re.search(r"GitHub restricts.{0,200}?configure an Actions policy\.", text)
     if found:
         return found.group(0)
-    found = re.search(r"[^.]{0,120}not allowed[^.]{0,160}\.", text)
-    return found.group(0).strip() if found else None
+    found = re.search(r"Event '[a-z_]+' is not allowed to trigger Actions workflows\.", text)
+    return found.group(0) if found else None
 
 
 def list_runs():
@@ -222,7 +234,7 @@ def main():
         error = set_policies(args.scenario)
         entry["policies_set_at"] = now()
         if error:
-            entry["skipped"] = error
+            entry["refused_by_github"] = error
             entry["policies_read_back"] = read_policies()
             save(entry)
             return 1
