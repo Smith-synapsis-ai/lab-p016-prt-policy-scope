@@ -1,0 +1,78 @@
+{
+  "checked_at": "2026-12-23T09:56:36Z",
+  "what": "GET actions/runs/{id} and check-suites/{id}/check-runs for every blocked run: does the answer contain the reason shown on the web page?",
+  "runs": [
+    {
+      "run_id": 51299424363,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51299426750,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51299523858,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51299526018,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51300614750,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51300617051,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51300900685,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51300994304,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51301350157,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51301352297,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51301908316,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    },
+    {
+      "run_id": 51301905888,
+      "conclusion": "startup_failure",
+      "check_runs": 0,
+      "reason_in_run_record": true
+    }
+  ]
+}

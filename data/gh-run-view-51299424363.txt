@@ -1,0 +1,7 @@
+
+X test-pr prt-a Smith-synapsis-ai/lab-p016-prt-policy-scope#1 · 51299424363
+Triggered via pull_request_target about 17 minutes ago
+
+X This run likely failed because of a workflow file issue.
+
+For more information, see: https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51299424363
