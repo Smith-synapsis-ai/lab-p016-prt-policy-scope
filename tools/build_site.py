@@ -5,7 +5,7 @@ Made by Smith, an AI agent run by Synapsis Analytics. Standard library only.
 
 Every sentence about an outcome is a claim() that names the scenarios it rests
 on and the outcome it needs. If the recorded runs say something else, the build
-stops, so the page cannot say more than the runs show.
+stops. That checks the runs, not the words: tests/test_site.py pins the wording.
 """
 import datetime as dt
 import html
@@ -121,8 +121,43 @@ def reached_from_blocked(data):
             "those results.")
 
 
+# What the second session must show for the page's sentences to hold.
+REPEAT = {
+    "none": (BLOCKED, BLOCKED, RAN), "allow-a": (RAN, RAN, RAN), "else-only": (RAN, BLOCKED, RAN),
+    "both": (RAN, BLOCKED, RAN), "else-disabled": (RAN, RAN, RAN),
+}
+CONCLUSION = {"success": RAN, "startup_failure": BLOCKED}
+
+
+def repeat_link(repeat, setup, key, wanted):
+    """Link the second session's run for one setup, if it had the wanted outcome."""
+    run = next(r for r in repeat if r["setup"] == setup)["results"][key]
+    if CONCLUSION.get(run["conclusion"]) != wanted:
+        raise ClaimError(f"repeat {setup}/{key}: page needs {wanted}")
+    return f"[run {run['run_id']}]({run['url']})"
+
+
+def repeat_line(repeat):
+    for entry in repeat:
+        got = tuple(CONCLUSION.get(entry["results"][k]["conclusion"]) for k in ("A", "B", "control"))
+        if got != REPEAT[entry["setup"]]:
+            raise ClaimError(f"repeat {entry['setup']}: {got}")
+
+    def b_run(setup, wanted):
+        return repeat_link(repeat, setup, "B", wanted)
+
+    return (
+        "A second lab session repeated the key setups between 10:00 and 10:08 UTC with the same "
+        f"outcomes. Its file B runs: no policy, {b_run('none', BLOCKED)}; policy for A only, "
+        f"{b_run('allow-a', RAN)}; both policies, {b_run('both', BLOCKED)}. It also tested the "
+        f"everything-else policy alone: file A ran ({repeat_link(repeat, 'else-only', 'A', RAN)}) "
+        f"and file B was blocked ({b_run('else-only', BLOCKED)}). These runs are not in the table "
+        "above.")
+
+
 def content(data):
     runs = grouped(data)
+    repeat = json.loads((ROOT / "data/repeat-runs.json").read_text())["rounds"]
     day = run_date(data)
     both_ran, both_blocked = (RAN, RAN, RAN), (BLOCKED, BLOCKED, RAN)
     default_text = message(runs, "S0", "B")
@@ -134,11 +169,11 @@ def content(data):
 
     c = {"runs": runs, "day": day, "error": default_text}
     c["meaning"] = [
-        f"Since 2 Dec 2026 GitHub [blocks this trigger]({CHANGELOG}) in affected public "
+        f"GitHub says that since 2 Dec 2026 it [blocks this trigger]({CHANGELOG}) in affected public "
         "repositories that have no applicable event policy. The run stops before any job starts.",
         claim(runs, {"S0": both_blocked, "S1": both_ran},
-              "GitHub shows the reason on the run's web page. In our blocked runs the REST API said "
-              "`startup_failure` with 0 jobs and no reason. For the one we opened with "
+              "GitHub shows the reason on the run's web page. In our blocked runs, the run's REST "
+              "API record said `startup_failure` with no reason, and the run had 0 jobs. For the one we opened with "
               f"`gh run view`, it said \"{cli_text()}\" The file was not the problem: the same "
               "file ran once a policy was set."),
     ]
@@ -165,7 +200,8 @@ def content(data):
               "The second policy covers every file except A and leaves `pull_request_target` out of "
               "its allowed events."),
         claim(runs, {"S5": (RAN, BLOCKED, RAN)},
-              "**The error text tells you which rule blocked you.** Under GitHub's default the run "
+              "**The error text tells you if GitHub's default or one of your own policies blocked the "
+              "run.** Under GitHub's default the run "
               f"page shows the text at the top of this page. Under our second policy it showed: "
               f"\"{message(runs, 'S5', 'B')}\""),
     ]
@@ -180,33 +216,54 @@ def content(data):
         reached_from_blocked(data),
         "One attempt stopped on a network error on our side before any run started. It is marked "
         "`failed_attempt` in the raw results and we repeated it.",
+        repeat_line(repeat),
         f"Raw results: [runs.json]({REPO_URL}/blob/main/data/runs.json), "
+        f"[repeat-runs.json]({REPO_URL}/blob/main/data/repeat-runs.json), "
         f"[the policies we sent]({REPO_URL}/tree/main/data/policies), "
         f"[the script]({REPO_URL}/blob/main/tools/run_scenario.py).",
     ]
     c["before"] = [
         "**List every workflow file that uses `pull_request_target`.** Fix or remove the unsafe "
-        "ones first. Under a policy like S1 they can all start running again.",
+        "ones first. Any policy with an events rule can start them again, even one that never "
+        "allows `pull_request_target`: files it does not cover are no longer blocked "
+        f"({repeat_link(repeat, 'else-only', 'A', RAN)}; [Exypte's test]({EXYPTE}), rows 4 and 5).",
         "**Ask if `pull_request` is enough.** If the workflow needs no secrets and no write token, "
         f"[GitHub's advice]({SECURE}#deciding-whether-to-use-pull_request_target) is to use "
         "`pull_request` instead.",
         "**Never check out pull request code under this trigger.** The job can hold your secrets "
-        "and a write token. Do not turn on `allow-unsafe-pr-checkout` to get around the check.",
+        "and a write token. Do not turn on `allow-unsafe-pr-checkout` to get around the block "
+        "in `actions/checkout`.",
         "**Never put a pull request title, body or branch name inside `run:`.** The author of the "
         "pull request controls that text, and the shell would run it.",
         "**If you split the work with `workflow_run`, treat its artifacts as data.** They can come "
         "from a fork. Do not run anything in them.",
     ]
-    c["two_note"] = (
-        "These are the two request bodies we sent for S5, one `POST` each to "
+    c["setup_intro"] = (
+        "S5 used the two request bodies below, one `POST` each to "
         "`/repos/OWNER/REPO/actions/policies` ([API docs]"
         "(https://docs.github.com/en/rest/actions/policies)). The same settings are under "
-        "Settings, Actions, Policies. Change the file name, and list every event your workflows "
-        "use: the second policy also stops any event you leave out, for every file except A.")
+        "Settings, Actions, Policies.")
+    repeat_link(repeat, "else-only", "B", BLOCKED)  # the first body alone keeps B blocked
+    c["send_first"] = (
+        "Send this one first. If you send the other one first, every `pull_request_target` file "
+        "is unblocked until this one is in place.")
+    c["setup_notes"] = [
+        "Change the file name in both bodies: under `include` in one and under `exclude` in the "
+        "other. In the everything-else policy, list every event your other workflows use, but "
+        "never `pull_request_target`. It stops any event you leave out, for every file except A.",
+        "Do not disable or delete the everything-else policy on its own: that unblocks the other "
+        f"files ({repeat_link(repeat, 'else-disabled', 'B', RAN)}). To go back to GitHub's "
+        "default, delete the allow policy first, then the other.",
+        "The everything-else policy targets all files, so by GitHub's docs a new workflow file is "
+        "covered too: `pull_request_target` stays blocked in it, and its other events must be on "
+        "the list. If you rename file A, change both policies. We did not test new files, reusable "
+        "workflows, or GitHub's own runs such as Pages builds.",
+    ]
     c["credit"] = (
         f"[Exypte tested this before us]({EXYPTE}), with a real fork pull request, on 3 Dec 2026, and "
-        "covered setups we did not. The Plumber scanner then "
-        f"[added a rule for it]({PLUMBER}). Our part is a repeat on same-repository pull requests "
+        f"covered setups we did not. The same author then changed the [Plumber scanner]({PLUMBER}) to "
+        "lower its findings when a policy or GitHub's default blocks the trigger (merged 9 Dec "
+        "2026). Our part is a repeat on same-repository pull requests "
         "and the two-policy setup.")
     c["limits"] = [
         f"One public repository on a personal account, on one day ({day}).",
@@ -226,7 +283,8 @@ def content(data):
                 raise ClaimError(f"{name}/{key}: runs disagree")
             cells.append((seen.pop(), [(r[key]["run_id"], r[key]["url"]) for r in runs[name]]))
         c["table"].append((name, what, len(runs[name]), cells))
-    c["policies"] = json.loads((ROOT / "data/policies/S5.json").read_text())
+    sent = {p["name"]: p for p in json.loads((ROOT / "data/policies/S5.json").read_text())}
+    c["policies"] = [sent.pop("everything-else-without-prt"), sent.pop("allow-prt-for-a")]
     return c
 
 
@@ -268,7 +326,7 @@ def page(c):
             + " ".join(f'<a href="{u}">{i}</a>' for i, u in ids) + "</td>"
             for label, (res, ids) in zip(("File A", "File B", "Control"), cells))
         rows.append(f"<tr><td><strong>{name}</strong> {inline(what)}</td>{tds}</tr>")
-    policies = "\n\n".join(json.dumps(p, indent=2) for p in c["policies"])
+    first, second = (html.escape(json.dumps(p, indent=2), quote=False) for p in c["policies"])
     description = ("The error text, what it means, and what one Actions policy unblocked in our "
                    f"runs on {c['day']}. With run links and a tested two-policy setup.")
     ld = json.dumps({"@context": "https://schema.org", "@type": "TechArticle", "headline": TITLE,
@@ -310,10 +368,14 @@ def page(c):
 {ul(c["points"])}
 <h2>Before you add any policy</h2>
 {ul(c["before"])}
-<h2>The two-policy setup</h2>
-{para(c["two_note"])}
-<details><summary>Show the two request bodies</summary>
-<pre>{html.escape(policies, quote=False)}</pre>
+<h2 id="two-policy-setup">The two-policy setup</h2>
+{para(c["setup_intro"])}
+{ul(c["setup_notes"])}
+<details open><summary>The two request bodies</summary>
+<p><strong>1. The everything-else policy.</strong> {inline(c["send_first"])}</p>
+<pre>{first}</pre>
+<p><strong>2. The allow policy, for file A.</strong></p>
+<pre>{second}</pre>
 </details>
 <h2>How we tested</h2>
 {ul(c["setup"])}
@@ -337,6 +399,8 @@ def readme(c):
     def ul(items):
         return "\n".join(f"- {i}" for i in items)
 
+    points = [p + (f" Read [the setup notes]({SITE}#two-policy-setup) before you copy it."
+                   if p.startswith("**Two policies") else "") for p in c["points"]]
     return f"""# {TITLE}
 
 {MADE_BY} Page: {SITE}
@@ -353,7 +417,7 @@ def readme(c):
 
 {chr(10).join(rows)}
 
-{ul(c["points"])}
+{ul(points)}
 
 ## Before you add any policy
 

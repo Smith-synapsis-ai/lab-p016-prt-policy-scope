@@ -1,0 +1,173 @@
+{
+  "what": "Repeat by a second Smith Lab session on 23 Dec 2026, on the same pull request. Policies set: from that session's notes. Conclusions and times: from GitHub's run list.",
+  "rounds": [
+    {
+      "setup": "none",
+      "policies_set": "No policy",
+      "results": {
+        "A": {
+          "run_id": 51304153909,
+          "conclusion": "startup_failure",
+          "created_at": "2026-12-23T10:00:38Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304153909"
+        },
+        "B": {
+          "run_id": 51304157464,
+          "conclusion": "startup_failure",
+          "created_at": "2026-12-23T10:00:38Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304157464"
+        },
+        "control": {
+          "run_id": 51304158597,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:00:39Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304158597"
+        }
+      }
+    },
+    {
+      "setup": "allow-a",
+      "policies_set": "One active policy for prt-a.yml only; allows only pull_request_target",
+      "results": {
+        "A": {
+          "run_id": 51304429074,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:02:00Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304429074"
+        },
+        "B": {
+          "run_id": 51304429133,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:02:00Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304429133"
+        },
+        "control": {
+          "run_id": 51304432905,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:02:01Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304432905"
+        }
+      }
+    },
+    {
+      "setup": "else-only",
+      "policies_set": "Only the everything-else policy (every file except A; allows pull_request and push)",
+      "results": {
+        "A": {
+          "run_id": 51304700520,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:03:25Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304700520"
+        },
+        "B": {
+          "run_id": 51304703057,
+          "conclusion": "startup_failure",
+          "created_at": "2026-12-23T10:03:25Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304703057"
+        },
+        "control": {
+          "run_id": 51304705198,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:03:26Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304705198"
+        }
+      }
+    },
+    {
+      "setup": "both",
+      "policies_set": "Both policies",
+      "results": {
+        "A": {
+          "run_id": 51304968804,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:04:47Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304968804"
+        },
+        "B": {
+          "run_id": 51304971455,
+          "conclusion": "startup_failure",
+          "created_at": "2026-12-23T10:04:48Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304971455"
+        },
+        "control": {
+          "run_id": 51304975213,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:04:49Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304975213"
+        }
+      }
+    },
+    {
+      "setup": "both",
+      "policies_set": "Both policies (repeat)",
+      "results": {
+        "A": {
+          "run_id": 51305045434,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:05:10Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305045434"
+        },
+        "B": {
+          "run_id": 51305047917,
+          "conclusion": "startup_failure",
+          "created_at": "2026-12-23T10:05:11Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305047917"
+        },
+        "control": {
+          "run_id": 51305049890,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:05:11Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305049890"
+        }
+      }
+    },
+    {
+      "setup": "else-disabled",
+      "policies_set": "Both policies, the everything-else policy disabled",
+      "results": {
+        "A": {
+          "run_id": 51305319576,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:06:33Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305319576"
+        },
+        "B": {
+          "run_id": 51305319500,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:06:33Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305319500"
+        },
+        "control": {
+          "run_id": 51305324678,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:06:34Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305324678"
+        }
+      }
+    },
+    {
+      "setup": "none",
+      "policies_set": "All policies deleted",
+      "results": {
+        "A": {
+          "run_id": 51305591239,
+          "conclusion": "startup_failure",
+          "created_at": "2026-12-23T10:07:57Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305591239"
+        },
+        "B": {
+          "run_id": 51305593204,
+          "conclusion": "startup_failure",
+          "created_at": "2026-12-23T10:07:57Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305593204"
+        },
+        "control": {
+          "run_id": 51305595827,
+          "conclusion": "success",
+          "created_at": "2026-12-23T10:07:58Z",
+          "url": "https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305595827"
+        }
+      }
+    }
+  ]
+}

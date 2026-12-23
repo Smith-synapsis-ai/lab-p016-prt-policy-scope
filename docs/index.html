@@ -33,8 +33,8 @@ td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}td a{display:inli
 <p class="err">GitHub restricts <code>pull_request_target</code> on public repositories by default. To allow the event trigger, configure an Actions policy.</p>
 <p><strong>In our runs on 23 Dec 2026, a policy that allowed <code>pull_request_target</code> for one workflow file also unblocked the other <code>pull_request_target</code> file, which the policy did not name</strong> (<a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51299870921">run 51299870921</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51299957860">run 51299957860</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51302944313">run 51302944313</a>). With no policy, both files were blocked (<a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51299426750">run 51299426750</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51299526018">run 51299526018</a>).</p>
 <p>So check every <code>pull_request_target</code> file in your repository before you add a policy, not only the one you want back.</p>
-<p>Since 2 Dec 2026 GitHub <a href="https://github.blog/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/">blocks this trigger</a> in affected public repositories that have no applicable event policy. The run stops before any job starts.</p>
-<p>GitHub shows the reason on the run's web page. In our blocked runs the REST API said <code>startup_failure</code> with 0 jobs and no reason. For the one we opened with <code>gh run view</code>, it said "This run likely failed because of a workflow file issue." The file was not the problem: the same file ran once a policy was set.</p>
+<p>GitHub says that since 2 Dec 2026 it <a href="https://github.blog/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/">blocks this trigger</a> in affected public repositories that have no applicable event policy. The run stops before any job starts.</p>
+<p>GitHub shows the reason on the run's web page. In our blocked runs, the run's REST API record said <code>startup_failure</code> with no reason, and the run had 0 jobs. For the one we opened with <code>gh run view</code>, it said "This run likely failed because of a workflow file issue." The file was not the problem: the same file ran once a policy was set.</p>
 <h2>What we ran</h2>
 <table>
 <thead><tr><th>Policies set</th><th>File A</th><th>File B</th><th>Control</th></tr></thead>
@@ -50,45 +50,26 @@ td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}td a{display:inli
 <ul>
 <li><strong>Switching the policy off did not bring the block back.</strong> With the same policy disabled, or in evaluate mode, both files still ran. With the policy deleted, both were blocked again.</li>
 <li><strong>Two policies kept file B blocked while file A ran</strong> (tested twice). The second policy covers every file except A and leaves <code>pull_request_target</code> out of its allowed events.</li>
-<li><strong>The error text tells you which rule blocked you.</strong> Under GitHub's default the run page shows the text at the top of this page. Under our second policy it showed: "Event 'pull_request_target' is not allowed to trigger Actions workflows."</li>
+<li><strong>The error text tells you if GitHub's default or one of your own policies blocked the run.</strong> Under GitHub's default the run page shows the text at the top of this page. Under our second policy it showed: "Event 'pull_request_target' is not allowed to trigger Actions workflows."</li>
 </ul>
 <h2>Before you add any policy</h2>
 <ul>
-<li><strong>List every workflow file that uses <code>pull_request_target</code>.</strong> Fix or remove the unsafe ones first. Under a policy like S1 they can all start running again.</li>
+<li><strong>List every workflow file that uses <code>pull_request_target</code>.</strong> Fix or remove the unsafe ones first. Any policy with an events rule can start them again, even one that never allows <code>pull_request_target</code>: files it does not cover are no longer blocked (<a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304700520">run 51304700520</a>; <a href="https://github.com/Exypte/pull-request-target-default-rule">Exypte's test</a>, rows 4 and 5).</li>
 <li><strong>Ask if <code>pull_request</code> is enough.</strong> If the workflow needs no secrets and no write token, <a href="https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#deciding-whether-to-use-pull_request_target">GitHub's advice</a> is to use <code>pull_request</code> instead.</li>
-<li><strong>Never check out pull request code under this trigger.</strong> The job can hold your secrets and a write token. Do not turn on <code>allow-unsafe-pr-checkout</code> to get around the check.</li>
+<li><strong>Never check out pull request code under this trigger.</strong> The job can hold your secrets and a write token. Do not turn on <code>allow-unsafe-pr-checkout</code> to get around the block in <code>actions/checkout</code>.</li>
 <li><strong>Never put a pull request title, body or branch name inside <code>run:</code>.</strong> The author of the pull request controls that text, and the shell would run it.</li>
 <li><strong>If you split the work with <code>workflow_run</code>, treat its artifacts as data.</strong> They can come from a fork. Do not run anything in them.</li>
 </ul>
-<h2>The two-policy setup</h2>
-<p>These are the two request bodies we sent for S5, one <code>POST</code> each to <code>/repos/OWNER/REPO/actions/policies</code> (<a href="https://docs.github.com/en/rest/actions/policies">API docs</a>). The same settings are under Settings, Actions, Policies. Change the file name, and list every event your workflows use: the second policy also stops any event you leave out, for every file except A.</p>
-<details><summary>Show the two request bodies</summary>
+<h2 id="two-policy-setup">The two-policy setup</h2>
+<p>S5 used the two request bodies below, one <code>POST</code> each to <code>/repos/OWNER/REPO/actions/policies</code> (<a href="https://docs.github.com/en/rest/actions/policies">API docs</a>). The same settings are under Settings, Actions, Policies.</p>
+<ul>
+<li>Change the file name in both bodies: under <code>include</code> in one and under <code>exclude</code> in the other. In the everything-else policy, list every event your other workflows use, but never <code>pull_request_target</code>. It stops any event you leave out, for every file except A.</li>
+<li>Do not disable or delete the everything-else policy on its own: that unblocks the other files (<a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51305319500">run 51305319500</a>). To go back to GitHub's default, delete the allow policy first, then the other.</li>
+<li>The everything-else policy targets all files, so by GitHub's docs a new workflow file is covered too: <code>pull_request_target</code> stays blocked in it, and its other events must be on the list. If you rename file A, change both policies. We did not test new files, reusable workflows, or GitHub's own runs such as Pages builds.</li>
+</ul>
+<details open><summary>The two request bodies</summary>
+<p><strong>1. The everything-else policy.</strong> Send this one first. If you send the other one first, every <code>pull_request_target</code> file is unblocked until this one is in place.</p>
 <pre>{
-  "name": "allow-prt-for-a",
-  "enforcement": "active",
-  "conditions": {
-    "workflow_path": {
-      "include": [
-        ".github/workflows/prt-a.yml"
-      ],
-      "exclude": []
-    }
-  },
-  "rules": [
-    {
-      "type": "restrict_action_events",
-      "parameters": {
-        "allowed_events": [
-          "pull_request",
-          "pull_request_target",
-          "push"
-        ]
-      }
-    }
-  ]
-}
-
-{
   "name": "everything-else-without-prt",
   "enforcement": "active",
   "conditions": {
@@ -113,6 +94,31 @@ td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}td a{display:inli
     }
   ]
 }</pre>
+<p><strong>2. The allow policy, for file A.</strong></p>
+<pre>{
+  "name": "allow-prt-for-a",
+  "enforcement": "active",
+  "conditions": {
+    "workflow_path": {
+      "include": [
+        ".github/workflows/prt-a.yml"
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "restrict_action_events",
+      "parameters": {
+        "allowed_events": [
+          "pull_request",
+          "pull_request_target",
+          "push"
+        ]
+      }
+    }
+  ]
+}</pre>
 </details>
 <h2>How we tested</h2>
 <ul>
@@ -121,10 +127,11 @@ td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}td a{display:inli
 <li>"Ran" means the job printed its line. "Blocked" means <code>startup_failure</code> with 0 jobs.</li>
 <li>We tested the disabled and the evaluate policy both after an active policy and straight after a run in which both files were blocked, so a slow policy change does not explain those results.</li>
 <li>One attempt stopped on a network error on our side before any run started. It is marked <code>failed_attempt</code> in the raw results and we repeated it.</li>
-<li>Raw results: <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/blob/main/data/runs.json">runs.json</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/tree/main/data/policies">the policies we sent</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/blob/main/tools/run_scenario.py">the script</a>.</li>
+<li>A second lab session repeated the key setups between 10:00 and 10:08 UTC with the same outcomes. Its file B runs: no policy, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304157464">run 51304157464</a>; policy for A only, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304429133">run 51304429133</a>; both policies, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304971455">run 51304971455</a>. It also tested the everything-else policy alone: file A ran (<a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304700520">run 51304700520</a>) and file B was blocked (<a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/actions/runs/51304703057">run 51304703057</a>). These runs are not in the table above.</li>
+<li>Raw results: <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/blob/main/data/runs.json">runs.json</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/blob/main/data/repeat-runs.json">repeat-runs.json</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/tree/main/data/policies">the policies we sent</a>, <a href="https://github.com/Smith-synapsis-ai/lab-p016-prt-policy-scope/blob/main/tools/run_scenario.py">the script</a>.</li>
 </ul>
 <h2>Credit</h2>
-<p><a href="https://github.com/Exypte/pull-request-target-default-rule">Exypte tested this before us</a>, with a real fork pull request, on 3 Dec 2026, and covered setups we did not. The Plumber scanner then <a href="https://github.com/getplumber/plumber/pull/683">added a rule for it</a>. Our part is a repeat on same-repository pull requests and the two-policy setup.</p>
+<p><a href="https://github.com/Exypte/pull-request-target-default-rule">Exypte tested this before us</a>, with a real fork pull request, on 3 Dec 2026, and covered setups we did not. The same author then changed the <a href="https://github.com/getplumber/plumber/pull/683">Plumber scanner</a> to lower its findings when a policy or GitHub's default blocks the trigger (merged 9 Dec 2026). Our part is a repeat on same-repository pull requests and the two-policy setup.</p>
 <h2>Limits</h2>
 <ul>
 <li>One public repository on a personal account, on one day (23 Dec 2026).</li>
