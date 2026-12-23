@@ -181,6 +181,8 @@ BOTH = [
     "outcomes.",
     "It also tested the everything-else policy alone: file A ran (run 51304700520) and file B was "
     "blocked (run 51304703057).",
+    "In S5 we sent the allow policy first, so S5.json and the script list it first. Do not copy "
+    "that order: use the one in the two-policy setup.",
 ]
 PAGE_ONLY = [
     "Send this one first. If you send the other one first, every pull_request_target file is "

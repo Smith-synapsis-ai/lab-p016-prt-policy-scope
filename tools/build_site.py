@@ -220,7 +220,9 @@ def content(data):
         f"Raw results: [runs.json]({REPO_URL}/blob/main/data/runs.json), "
         f"[repeat-runs.json]({REPO_URL}/blob/main/data/repeat-runs.json), "
         f"[the policies we sent]({REPO_URL}/tree/main/data/policies), "
-        f"[the script]({REPO_URL}/blob/main/tools/run_scenario.py).",
+        f"[the script]({REPO_URL}/blob/main/tools/run_scenario.py). "
+        "In S5 we sent the allow policy first, so `S5.json` and the script list it first. "
+        f"Do not copy that order: use the one in [the two-policy setup]({SITE}#two-policy-setup).",
     ]
     c["before"] = [
         "**List every workflow file that uses `pull_request_target`.** Fix or remove the unsafe "
