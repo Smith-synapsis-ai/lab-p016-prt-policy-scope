@@ -1,0 +1,12 @@
+# Positive control on pull_request: prints one fixed line. No checkout, no secrets, no pull request data.
+name: pr-control
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "pr-control ran, run id $GITHUB_RUN_ID"

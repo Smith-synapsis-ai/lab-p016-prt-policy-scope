@@ -1,0 +1,12 @@
+# Harmless test workflow: prints one fixed line. No checkout, no secrets, no pull request data.
+name: prt-a
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "prt-a ran, run id $GITHUB_RUN_ID"
